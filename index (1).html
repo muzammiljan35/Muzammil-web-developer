@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvoicePro — Invoice Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0F1F;
+    --bg-soft:#0F1730;
+    --surface:#131C36;
+    --surface-2:#1A2444;
+    --border:#26314F;
+    --text:#E7ECF7;
+    --text-dim:#9AA6C4;
+    --violet:#7C3AED;
+    --violet-2:#5B21B6;
+    --cyan:#22D3EE;
+    --gold:#F5B942;
+    --green:#22C55E;
+    --red:#F43F5E;
+    --grad-main: linear-gradient(135deg,#7C3AED 0%, #22D3EE 100%);
+    --grad-gold: linear-gradient(135deg,#F5B942 0%, #F97316 100%);
+    --radius: 16px;
+    --font-display:'Sora', sans-serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(124,58,237,.25), transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, rgba(34,211,238,.18), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+  }
+  ::selection{ background:var(--violet); color:#fff; }
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 28px; border-bottom:1px solid var(--border);
+    background:rgba(10,15,31,.7); backdrop-filter:blur(10px);
+    position:sticky; top:0; z-index:50;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{
+    width:38px;height:38px;border-radius:11px;
+    background:var(--grad-main);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display); font-weight:800; color:#fff; font-size:18px;
+    box-shadow:0 6px 20px rgba(124,58,237,.45);
+  }
+  .brand h1{ font-family:var(--font-display); font-size:19px; margin:0; font-weight:700; letter-spacing:.2px;}
+  .brand span{ color:var(--text-dim); font-size:12px; display:block; margin-top:1px;}
+  .top-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+
+  button{
+    font-family:var(--font-body); cursor:pointer; border:none; border-radius:10px;
+    padding:10px 16px; font-size:13.5px; font-weight:600; transition:.18s ease;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn-primary{ background:var(--grad-main); color:#fff; box-shadow:0 6px 18px rgba(124,58,237,.35);}
+  .btn-primary:hover{ transform:translateY(-1px); box-shadow:0 10px 24px rgba(124,58,237,.5);}
+  .btn-gold{ background:var(--grad-gold); color:#20130a; box-shadow:0 6px 18px rgba(245,185,66,.3);}
+  .btn-gold:hover{ transform:translateY(-1px);}
+  .btn-ghost{ background:var(--surface-2); color:var(--text); border:1px solid var(--border);}
+  .btn-ghost:hover{ border-color:var(--cyan); color:var(--cyan);}
+  .btn-danger{ background:rgba(244,63,94,.12); color:#FDA4AF; border:1px solid rgba(244,63,94,.35); padding:7px 11px; font-size:12.5px;}
+  .btn-danger:hover{ background:rgba(244,63,94,.22);}
+  .btn-sm{ padding:7px 12px; font-size:12.5px; }
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid; grid-template-columns: 1fr 1fr;
+    gap:22px; padding:24px 28px 60px; max-width:1600px; margin:0 auto;
+  }
+  @media (max-width:1080px){ .layout{ grid-template-columns:1fr; } }
+
+  .panel{
+    background:linear-gradient(180deg, var(--surface), var(--bg-soft));
+    border:1px solid var(--border); border-radius:20px; padding:22px;
+  }
+  .panel h2{
+    font-family:var(--font-display); font-size:15px; margin:0 0 16px;
+    display:flex; align-items:center; gap:8px; color:var(--text);
+    letter-spacing:.3px;
+  }
+  .panel h2 .dot{ width:7px;height:7px;border-radius:50%; background:var(--grad-main); }
+  .section{ margin-bottom:26px; }
+  .section:last-child{ margin-bottom:0; }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+  @media (max-width:520px){ .grid2,.grid3{ grid-template-columns:1fr; } }
+
+  label{ font-size:11.5px; color:var(--text-dim); font-weight:600; text-transform:uppercase; letter-spacing:.5px; display:block; margin-bottom:6px;}
+  .field{ margin-bottom:12px; }
+  input[type=text], input[type=email], input[type=tel], input[type=number], input[type=date], select, textarea{
+    width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+    padding:10px 12px; border-radius:10px; font-family:var(--font-body); font-size:13.5px; outline:none;
+    transition:.15s;
+  }
+  textarea{ resize:vertical; min-height:60px; font-family:var(--font-body);}
+  input:focus, select:focus, textarea:focus{ border-color:var(--cyan); box-shadow:0 0 0 3px rgba(34,211,238,.15);}
+  input[type=file]{ width:100%; color:var(--text-dim); font-size:12.5px; }
+
+  .row-flex{ display:flex; align-items:center; gap:10px; }
+  .checkbox-row{ display:flex; align-items:center; gap:8px; padding:9px 10px; background:var(--surface-2); border:1px solid var(--border); border-radius:10px; margin-bottom:8px; cursor:pointer;}
+  .checkbox-row input{ width:auto; accent-color:var(--violet); }
+  .checkbox-row span{ font-size:13px; font-weight:600; }
+  .pay-detail{ margin-top:8px; padding:10px; background:rgba(0,0,0,.18); border-radius:10px; display:none; }
+  .pay-detail.active{ display:block; }
+
+  /* ---------- Items table (form side) ---------- */
+  .items-table{ width:100%; border-collapse:separate; border-spacing:0 8px; }
+  .items-table th{ font-size:10.5px; text-transform:uppercase; color:var(--text-dim); text-align:left; padding:0 8px 4px; font-weight:700; letter-spacing:.4px;}
+  .items-table td{ padding:0 6px; }
+  .items-table input{ padding:8px 9px; font-size:13px;}
+  .item-desc{ min-width:120px; }
+  .col-qty, .col-rate, .col-tax{ width:70px; }
+  .item-remove{ width:30px; height:30px; border-radius:8px; background:rgba(244,63,94,.15); color:#FDA4AF; border:1px solid rgba(244,63,94,.3); font-weight:800; padding:0;}
+  .item-remove:hover{ background:rgba(244,63,94,.3); }
+  .add-item-btn{ margin-top:6px; width:100%; background:var(--surface-2); border:1px dashed var(--border); color:var(--cyan); justify-content:center;}
+  .add-item-btn:hover{ border-color:var(--cyan); background:rgba(34,211,238,.08);}
+
+  /* ---------- Preview (the invoice paper) ---------- */
+  .preview-wrap{ position:sticky; top:88px; }
+  .paper{
+    background:#fff; color:#1a1a2e; border-radius:16px; overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.5), 0 0 0 1px rgba(124,58,237,.25), 0 0 40px rgba(124,58,237,.15);
+    font-family:var(--font-body);
+  }
+  #invoice-preview{ padding:36px; min-height:400px; }
+  .inv-head{ display:flex; justify-content:space-between; align-items:flex-start; padding-bottom:20px; border-bottom:3px solid; border-image:var(--grad-main) 1; margin-bottom:22px; }
+  .inv-brand{ display:flex; gap:12px; align-items:center; }
+  .inv-logo{ width:52px;height:52px;border-radius:12px;object-fit:cover; background:var(--grad-main); }
+  .inv-logo-placeholder{ width:52px;height:52px;border-radius:12px; background:var(--grad-main); display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-display);font-weight:800;font-size:20px;}
+  .inv-biz-name{ font-family:var(--font-display); font-weight:800; font-size:20px; margin:0; color:#141428;}
+  .inv-biz-meta{ font-size:11.5px; color:#666; line-height:1.5; margin-top:2px;}
+  .inv-title{ text-align:right; }
+  .inv-title h2{ font-family:var(--font-display); font-size:28px; margin:0; letter-spacing:1px; background:var(--grad-main); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;}
+  .inv-title .inv-num{ font-family:var(--font-mono); font-size:13px; color:#444; margin-top:4px;}
+  .status-badge{ display:inline-block; margin-top:8px; padding:4px 12px; border-radius:20px; font-size:11px; font-weight:700; letter-spacing:.4px; text-transform:uppercase;}
+  .status-Paid{ background:#DCFCE7; color:#15803D; }
+  .status-Unpaid{ background:#FEE2E2; color:#B91C1C; }
+  .status-Partial{ background:#FEF3C7; color:#B45309; }
+
+  .inv-parties{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:24px; }
+  .party-label{ font-size:10px; text-transform:uppercase; letter-spacing:.6px; color:#9333EA; font-weight:800; margin-bottom:5px;}
+  .party-name{ font-weight:700; font-size:14px; color:#141428;}
+  .party-meta{ font-size:12px; color:#666; line-height:1.6; margin-top:2px; white-space:pre-line;}
+
+  table.inv-items{ width:100%; border-collapse:collapse; margin-bottom:20px; }
+  table.inv-items thead th{ background:#141428; color:#fff; font-size:11px; text-transform:uppercase; letter-spacing:.4px; padding:10px 12px; text-align:left; }
+  table.inv-items thead th.num{ text-align:right; }
+  table.inv-items tbody td{ padding:10px 12px; font-size:13px; border-bottom:1px solid #eee; }
+  table.inv-items tbody td.num{ text-align:right; font-family:var(--font-mono); }
+  table.inv-items tbody tr:nth-child(even){ background:#FAFAFC; }
+
+  .inv-totals{ display:flex; justify-content:flex-end; margin-bottom:24px;}
+  .totals-box{ width:280px; }
+  .totals-row{ display:flex; justify-content:space-between; padding:7px 0; font-size:13px; color:#444;}
+  .totals-row.grand{ border-top:2px solid #141428; margin-top:6px; padding-top:12px; font-size:18px; font-weight:800; color:#141428;}
+  .totals-row .amt{ font-family:var(--font-mono); }
+  .totals-row.grand .amt{ background:var(--grad-main); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+
+  .inv-payments{ background:#F7F5FF; border-radius:12px; padding:16px 18px; margin-bottom:20px; }
+  .inv-payments h3{ font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:#5B21B6; margin:0 0 10px; font-weight:800;}
+  .pay-method{ display:flex; justify-content:space-between; font-size:12.5px; padding:5px 0; color:#333; border-bottom:1px dashed #E0DAF7;}
+  .pay-method:last-child{ border-bottom:none; }
+  .pay-method b{ color:#141428; }
+
+  .inv-notes{ font-size:12px; color:#666; line-height:1.6; border-top:1px dashed #ddd; padding-top:14px; }
+  .inv-footer{ text-align:center; font-size:11px; color:#aaa; margin-top:20px; }
+
+  .empty-hint{ color:#999; font-style:italic; }
+
+  /* toast */
+  #toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--surface-2); border:1px solid var(--cyan); color:var(--text);
+    padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:600;
+    opacity:0; pointer-events:none; transition:.25s; z-index:200; box-shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  @media print{
+    body{ background:#fff !important; }
+    .topbar, .panel.form-panel, #toast{ display:none !important; }
+    .layout{ display:block; padding:0; }
+    .preview-wrap{ position:static; }
+    .paper{ box-shadow:none; border-radius:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark">IP</div>
+    <div>
+      <h1>InvoicePro</h1>
+      <span>Har tarha ki invoice, ek hi jagah</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn-ghost btn-sm" onclick="loadDraft()">🔄 Load Draft</button>
+    <button class="btn-ghost btn-sm" onclick="saveDraft()">💾 Save Draft</button>
+    <button class="btn-ghost btn-sm" onclick="resetForm()">🗑 Reset</button>
+    <button class="btn-gold" onclick="window.print()">⬇ Download / Print PDF</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- ============ FORM PANEL ============ -->
+  <div class="panel form-panel">
+
+    <div class="section">
+      <h2><span class="dot"></span>Apna Business Info</h2>
+      <div class="field">
+        <label>Logo (optional)</label>
+        <input type="file" id="logoInput" accept="image/*" onchange="handleLogo(event)">
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Business / Aapka Naam</label><input type="text" id="bizName" placeholder="Ali Traders" oninput="render()"></div>
+        <div class="field"><label>Tax / NTN / GST No.</label><input type="text" id="bizTax" placeholder="NTN-1234567" oninput="render()"></div>
+      </div>
+      <div class="field"><label>Address</label><textarea id="bizAddr" placeholder="Shop 12, Tariq Road, Karachi" oninput="render()"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label>Phone</label><input type="text" id="bizPhone" placeholder="+92 300 1234567" oninput="render()"></div>
+        <div class="field"><label>Email</label><input type="text" id="bizEmail" placeholder="ali@traders.com" oninput="render()"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2><span class="dot"></span>Client Info</h2>
+      <div class="grid2">
+        <div class="field"><label>Client Naam</label><input type="text" id="cliName" placeholder="Ahmed Khan" oninput="render()"></div>
+        <div class="field"><label>Client Phone</label><input type="text" id="cliPhone" placeholder="+92 301 7654321" oninput="render()"></div>
+      </div>
+      <div class="field"><label>Client Address / Email</label><textarea id="cliAddr" placeholder="House 5, Gulshan-e-Iqbal, Karachi" oninput="render()"></textarea></div>
+    </div>
+
+    <div class="section">
+      <h2><span class="dot"></span>Invoice Details</h2>
+      <div class="grid3">
+        <div class="field"><label>Invoice #</label><input type="text" id="invNum" value="INV-1001" oninput="render()"></div>
+        <div class="field"><label>Invoice Date</label><input type="date" id="invDate" oninput="render()"></div>
+        <div class="field"><label>Due Date</label><input type="date" id="invDue" oninput="render()"></div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>Currency</label>
+          <select id="currency" onchange="render()">
+            <option value="Rs">PKR — Rs</option>
+            <option value="$">USD — $</option>
+            <option value="€">EUR — €</option>
+            <option value="£">GBP — £</option>
+            <option value="AED">AED — د.إ</option>
+            <option value="SAR">SAR — ﷼</option>
+            <option value="₹">INR — ₹</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Status</label>
+          <select id="invStatus" onchange="render()">
+            <option>Unpaid</option>
+            <option>Paid</option>
+            <option>Partial</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2><span class="dot"></span>Items / Services</h2>
+      <table class="items-table">
+        <thead>
+          <tr><th class="item-desc">Description</th><th class="col-qty">Qty</th><th class="col-rate">Rate</th><th class="col-tax">Tax %</th><th></th></tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      <button class="add-item-btn" onclick="addItem()">+ Naya Item Add Karein</button>
+    </div>
+
+    <div class="section">
+      <h2><span class="dot"></span>Discount &amp; Extra Charges</h2>
+      <div class="grid3">
+        <div class="field"><label>Discount %</label><input type="number" id="discPct" value="0" min="0" oninput="render()"></div>
+        <div class="field"><label>Shipping / Other</label><input type="number" id="shipping" value="0" min="0" oninput="render()"></div>
+        <div class="field"><label>Overall Tax %</label><input type="number" id="taxPct" value="0" min="0" oninput="render()"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2><span class="dot"></span>Payment Options — Har Tarha Ki Payment</h2>
+
+      <label class="checkbox-row"><input type="checkbox" id="pm_bank" checked onchange="render()"><span>🏦 Bank Transfer</span></label>
+      <div class="pay-detail active" id="pd_bank">
+        <div class="grid2">
+          <input type="text" id="bankName" placeholder="Bank Name (e.g. HBL)" oninput="render()">
+          <input type="text" id="bankAcc" placeholder="Account Title / IBAN" oninput="render()">
+        </div>
+      </div>
+
+      <label class="checkbox-row"><input type="checkbox" id="pm_jazzcash" checked onchange="render()"><span>📱 JazzCash</span></label>
+      <div class="pay-detail active" id="pd_jazzcash">
+        <input type="text" id="jazzNum" placeholder="JazzCash Number (0300-1234567)" oninput="render()">
+      </div>
+
+      <label class="checkbox-row"><input type="checkbox" id="pm_easypaisa" checked onchange="render()"><span>💳 EasyPaisa</span></label>
+      <div class="pay-detail active" id="pd_easypaisa">
+        <input type="text" id="easyNum" placeholder="EasyPaisa Number (0300-1234567)" oninput="render()">
+      </div>
+
+      <label class="checkbox-row"><input type="checkbox" id="pm_card" onchange="render()"><span>💰 Credit / Debit Card</span></label>
+      <div class="pay-detail" id="pd_card">
+        <input type="text" id="cardNote" placeholder="Card payment link ya note" oninput="render()">
+      </div>
+
+      <label class="checkbox-row"><input type="checkbox" id="pm_paypal" onchange="render()"><span>🌐 PayPal</span></label>
+      <div class="pay-detail" id="pd_paypal">
+        <input type="text" id="paypalEmail" placeholder="PayPal Email" oninput="render()">
+      </div>
+
+      <label class="checkbox-row"><input type="checkbox" id="pm_cheque" onchange="render()"><span>🧾 Cheque</span></label>
+      <div class="pay-detail" id="pd_cheque">
+        <input type="text" id="chequeNote" placeholder="Cheque details (Pay to the order of...)" oninput="render()">
+      </div>
+
+      <label class="checkbox-row"><input type="checkbox" id="pm_crypto" onchange="render()"><span>₿ Cryptocurrency</span></label>
+      <div class="pay-detail" id="pd_crypto">
+        <input type="text" id="cryptoNote" placeholder="Wallet Address (BTC/USDT)" oninput="render()">
+      </div>
+
+      <label class="checkbox-row"><input type="checkbox" id="pm_cash" checked onchange="render()"><span>💵 Cash on Delivery / In Person</span></label>
+    </div>
+
+    <div class="section">
+      <h2><span class="dot"></span>Notes / Terms</h2>
+      <textarea id="notes" placeholder="Shukriya! Payment 7 din ke andar clear karein." oninput="render()">Shukriya! Payment 7 din ke andar clear karein.</textarea>
+    </div>
+
+  </div>
+
+  <!-- ============ PREVIEW PANEL ============ -->
+  <div class="preview-wrap">
+    <div class="paper">
+      <div id="invoice-preview"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+let items = [];
+let logoData = null;
+let itemIdSeed = 0;
+
+function addItem(desc="", qty=1, rate=0, tax=0){
+  items.push({ id: itemIdSeed++, desc, qty, rate, tax });
+  renderItemsForm();
+  render();
+}
+function removeItem(id){
+  items = items.filter(i => i.id !== id);
+  renderItemsForm();
+  render();
+}
+function updateItem(id, field, value){
+  const it = items.find(i => i.id === id);
+  if(!it) return;
+  it[field] = (field === 'desc') ? value : parseFloat(value) || 0;
+  render();
+}
+
+function renderItemsForm(){
+  const body = document.getElementById('itemsBody');
+  body.innerHTML = items.map(it => `
+    <tr>
+      <td class="item-desc"><input type="text" value="${escapeAttr(it.desc)}" placeholder="Item / Service" oninput="updateItem(${it.id},'desc',this.value)"></td>
+      <td class="col-qty"><input type="number" min="0" value="${it.qty}" oninput="updateItem(${it.id},'qty',this.value)"></td>
+      <td class="col-rate"><input type="number" min="0" value="${it.rate}" oninput="updateItem(${it.id},'rate',this.value)"></td>
+      <td class="col-tax"><input type="number" min="0" value="${it.tax}" oninput="updateItem(${it.id},'tax',this.value)"></td>
+      <td><button class="item-remove" onclick="removeItem(${it.id})">×</button></td>
+    </tr>
+  `).join('');
+}
+
+function escapeHtml(str){
+  return (str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(str){ return escapeHtml(str); }
+
+function handleLogo(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => { logoData = ev.target.result; render(); };
+  reader.readAsDataURL(file);
+}
+
+function fmt(n){
+  return (isNaN(n) ? 0 : n).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function val(id){ return document.getElementById(id).value; }
+
+function computeTotals(){
+  let subtotal = 0, itemTaxTotal = 0;
+  items.forEach(it => {
+    const lineAmt = (it.qty || 0) * (it.rate || 0);
+    subtotal += lineAmt;
+    itemTaxTotal += lineAmt * ((it.tax || 0) / 100);
+  });
+  const discPct = parseFloat(val('discPct')) || 0;
+  const shipping = parseFloat(val('shipping')) || 0;
+  const overallTaxPct = parseFloat(val('taxPct')) || 0;
+
+  const discountAmt = subtotal * (discPct / 100);
+  const afterDiscount = subtotal - discountAmt + itemTaxTotal;
+  const overallTaxAmt = afterDiscount * (overallTaxPct / 100);
+  const grandTotal = afterDiscount + overallTaxAmt + shipping;
+
+  return { subtotal, itemTaxTotal, discountAmt, overallTaxAmt, shipping, grandTotal };
+}
+
+function render(){
+  // toggle payment detail visibility
+  [['pm_bank','pd_bank'],['pm_jazzcash','pd_jazzcash'],['pm_easypaisa','pd_easypaisa'],
+   ['pm_card','pd_card'],['pm_paypal','pd_paypal'],['pm_cheque','pd_cheque'],['pm_crypto','pd_crypto']]
+   .forEach(([cb,box])=>{
+      const checked = document.getElementById(cb).checked;
+      document.getElementById(box).classList.toggle('active', checked);
+   });
+
+  const cur = val('currency');
+  const t = computeTotals();
+
+  const itemsRows = items.length ? items.map(it => `
+    <tr>
+      <td>${escapeHtml(it.desc) || '<span class="empty-hint">Untitled item</span>'}</td>
+      <td class="num">${it.qty}</td>
+      <td class="num">${cur} ${fmt(it.rate)}</td>
+      <td class="num">${it.tax}%</td>
+      <td class="num">${cur} ${fmt((it.qty||0)*(it.rate||0)*(1+(it.tax||0)/100))}</td>
+    </tr>
+  `).join('') : `<tr><td colspan="5" class="empty-hint">Koi item add nahi kiya gaya</td></tr>`;
+
+  const logoHtml = logoData
+    ? `<img class="inv-logo" src="${logoData}">`
+    : `<div class="inv-logo-placeholder">${(val('bizName')||'IP').substring(0,2).toUpperCase()}</div>`;
+
+  // payment methods block
+  let payRows = '';
+  if(document.getElementById('pm_bank').checked){
+    payRows += `<div class="pay-method"><span>🏦 Bank Transfer</span><b>${escapeHtml(val('bankName'))||'—'} ${val('bankAcc') ? '· '+escapeHtml(val('bankAcc')) : ''}</b></div>`;
+  }
+  if(document.getElementById('pm_jazzcash').checked){
+    payRows += `<div class="pay-method"><span>📱 JazzCash</span><b>${escapeHtml(val('jazzNum'))||'—'}</b></div>`;
+  }
+  if(document.getElementById('pm_easypaisa').checked){
+    payRows += `<div class="pay-method"><span>💳 EasyPaisa</span><b>${escapeHtml(val('easyNum'))||'—'}</b></div>`;
+  }
+  if(document.getElementById('pm_card').checked){
+    payRows += `<div class="pay-method"><span>💰 Card</span><b>${escapeHtml(val('cardNote'))||'Accepted'}</b></div>`;
+  }
+  if(document.getElementById('pm_paypal').checked){
+    payRows += `<div class="pay-method"><span>🌐 PayPal</span><b>${escapeHtml(val('paypalEmail'))||'—'}</b></div>`;
+  }
+  if(document.getElementById('pm_cheque').checked){
+    payRows += `<div class="pay-method"><span>🧾 Cheque</span><b>${escapeHtml(val('chequeNote'))||'Accepted'}</b></div>`;
+  }
+  if(document.getElementById('pm_crypto').checked){
+    payRows += `<div class="pay-method"><span>₿ Crypto</span><b>${escapeHtml(val('cryptoNote'))||'—'}</b></div>`;
+  }
+  if(document.getElementById('pm_cash').checked){
+    payRows += `<div class="pay-method"><span>💵 Cash</span><b>Accepted</b></div>`;
+  }
+
+  const status = val('invStatus');
+
+  document.getElementById('invoice-preview').innerHTML = `
+    <div class="inv-head">
+      <div class="inv-brand">
+        ${logoHtml}
+        <div>
+          <p class="inv-biz-name">${escapeHtml(val('bizName')) || 'Your Business Name'}</p>
+          <div class="inv-biz-meta">
+            ${escapeHtml(val('bizAddr')).replace(/\n/g,'<br>') || ''}<br>
+            ${val('bizPhone') ? '📞 '+escapeHtml(val('bizPhone'))+' ' : ''}${val('bizEmail') ? '✉ '+escapeHtml(val('bizEmail')) : ''}
+            ${val('bizTax') ? '<br>Tax#: '+escapeHtml(val('bizTax')) : ''}
+          </div>
+        </div>
+      </div>
+      <div class="inv-title">
+        <h2>INVOICE</h2>
+        <div class="inv-num"># ${escapeHtml(val('invNum'))}</div>
+        <div class="status-badge status-${status}">${status}</div>
+      </div>
+    </div>
+
+    <div class="inv-parties">
+      <div>
+        <div class="party-label">Billed To</div>
+        <div class="party-name">${escapeHtml(val('cliName')) || 'Client Name'}</div>
+        <div class="party-meta">${escapeHtml(val('cliAddr')).replace(/\n/g,'<br>') || ''}${val('cliPhone') ? '<br>📞 '+escapeHtml(val('cliPhone')) : ''}</div>
+      </div>
+      <div>
+        <div class="party-label">Invoice Date</div>
+        <div class="party-name">${val('invDate') || '—'}</div>
+      </div>
+      <div>
+        <div class="party-label">Due Date</div>
+        <div class="party-name">${val('invDue') || '—'}</div>
+      </div>
+    </div>
+
+    <table class="inv-items">
+      <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Tax</th><th class="num">Amount</th></tr></thead>
+      <tbody>${itemsRows}</tbody>
+    </table>
+
+    <div class="inv-totals">
+      <div class="totals-box">
+        <div class="totals-row"><span>Subtotal</span><span class="amt">${cur} ${fmt(t.subtotal)}</span></div>
+        <div class="totals-row"><span>Item Tax</span><span class="amt">${cur} ${fmt(t.itemTaxTotal)}</span></div>
+        <div class="totals-row"><span>Discount (${val('discPct')||0}%)</span><span class="amt">- ${cur} ${fmt(t.discountAmt)}</span></div>
+        <div class="totals-row"><span>Overall Tax (${val('taxPct')||0}%)</span><span class="amt">${cur} ${fmt(t.overallTaxAmt)}</span></div>
+        <div class="totals-row"><span>Shipping / Other</span><span class="amt">${cur} ${fmt(t.shipping)}</span></div>
+        <div class="totals-row grand"><span>Total Due</span><span class="amt">${cur} ${fmt(t.grandTotal)}</span></div>
+      </div>
+    </div>
+
+    <div class="inv-payments">
+      <h3>Payment Options</h3>
+      ${payRows || '<div class="empty-hint">Koi payment method select nahi ki gayi</div>'}
+    </div>
+
+    <div class="inv-notes">${escapeHtml(val('notes')).replace(/\n/g,'<br>')}</div>
+    <div class="inv-footer">Generated with InvoicePro · ${new Date().getFullYear()}</div>
+  `;
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+async function saveDraft(){
+  try{
+    const data = collectFormData();
+    const res = await window.storage.set('invoice-draft', JSON.stringify(data));
+    showToast(res ? '✅ Draft save ho gaya' : '⚠ Save nahi ho saka');
+  }catch(e){ showToast('⚠ Save error: '+e.message); }
+}
+
+async function loadDraft(){
+  try{
+    const res = await window.storage.get('invoice-draft');
+    if(!res){ showToast('Koi draft nahi mila'); return; }
+    applyFormData(JSON.parse(res.value));
+    showToast('📂 Draft load ho gaya');
+  }catch(e){ showToast('Koi saved draft nahi mila'); }
+}
+
+function collectFormData(){
+  const ids = ['bizName','bizTax','bizAddr','bizPhone','bizEmail','cliName','cliPhone','cliAddr',
+    'invNum','invDate','invDue','currency','invStatus','discPct','shipping','taxPct','notes',
+    'bankName','bankAcc','jazzNum','easyNum','cardNote','paypalEmail','chequeNote','cryptoNote'];
+  const data = {}; ids.forEach(id => data[id] = val(id));
+  const pms = ['pm_bank','pm_jazzcash','pm_easypaisa','pm_card','pm_paypal','pm_cheque','pm_crypto','pm_cash'];
+  pms.forEach(id => data[id] = document.getElementById(id).checked);
+  data.items = items;
+  data.logoData = logoData;
+  return data;
+}
+
+function applyFormData(data){
+  Object.keys(data).forEach(k => {
+    const el = document.getElementById(k);
+    if(!el) return;
+    if(el.type === 'checkbox') el.checked = data[k];
+    else el.value = data[k];
+  });
+  items = data.items || [];
+  itemIdSeed = items.length ? Math.max(...items.map(i=>i.id)) + 1 : 0;
+  logoData = data.logoData || null;
+  renderItemsForm();
+  render();
+}
+
+function resetForm(){
+  if(!confirm('Sara form reset ho jayega. Confirm karein?')) return;
+  document.querySelectorAll('input[type=text], input[type=number], textarea').forEach(el => el.value = '');
+  document.getElementById('invNum').value = 'INV-1001';
+  document.getElementById('discPct').value = 0;
+  document.getElementById('shipping').value = 0;
+  document.getElementById('taxPct').value = 0;
+  document.getElementById('notes').value = 'Shukriya! Payment 7 din ke andar clear karein.';
+  logoData = null;
+  items = [];
+  addItem('Sample Service', 1, 5000, 0);
+  render();
+}
+
+// init
+window.onload = () => {
+  const today = new Date();
+  const due = new Date(); due.setDate(today.getDate()+7);
+  document.getElementById('invDate').value = today.toISOString().split('T')[0];
+  document.getElementById('invDue').value = due.toISOString().split('T')[0];
+  addItem('Web Design Service', 1, 15000, 0);
+  addItem('Hosting (1 Year)', 1, 3000, 5);
+  render();
+};
+</script>
+
+</body>
+</html>
